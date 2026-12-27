@@ -34,6 +34,25 @@ nav button{display:block;width:100%;text-align:left;border:0;background:none}nav
 .board{position:relative;height:70vh;overflow:hidden}.board figure{position:absolute;margin:0;touch-action:none}.board img{width:100%;border-radius:12px;pointer-events:none;display:block}.board button{position:absolute;top:2px;right:2px}
 @media(max-width:700px){#app{display:block}nav{width:auto;position:static;display:flex;overflow-x:auto;margin-bottom:12px}nav button{width:auto;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background:radial-gradient(circle at 15% 10%,#ffffffb0,transparent 35%),var(--bg) fixed}
+:root.dark body{background:var(--bg) fixed}
+.card,nav{-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 #ffffff80,0 14px 40px #4b3a8a22}
+main>.card,main>.grid{animation:in .45s both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.scene{border-radius:28px;margin-bottom:-36px}.scene svg{height:360px}.scene div{top:24px;left:26px}.scene h1{font-size:clamp(34px,6vw,58px)}
+.scene.night div,.scene.evening div{color:#fff}.scene div button{color:#27244a}
+.scene+.card{position:relative;margin:0 14px 14px}
+.cloud{animation:drift 14s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(60px)}}
+.grid .card:has([data-a=tick]){animation:in .4s both;--a:#ffb4a2;--b:#ffd9c2;background:linear-gradient(150deg,var(--a),var(--b));color:#27244a}
+.grid .card:has([data-a=tick]) button{color:#27244a}
+.grid .card:has([data-a=tick]):nth-child(4n+2){--a:#ffdd85;--b:#fff1c2}
+.grid .card:has([data-a=tick]):nth-child(4n+3){--a:#a5e3b4;--b:#d6f5dc}
+.grid .card:has([data-a=tick]):nth-child(4n){--a:#a9c8ff;--b:#dbe7ff}
+.card [data-a=tick].on{background:#fff;animation:pop .4s}@keyframes pop{50%{transform:scale(1.15)}}
+.fall{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -83,7 +102,9 @@ const V={
 'Today'(){
  const t=today(),h=list('habit'),done=h.filter(x=>get('tick:'+t+':'+x.k)).length,st=stats(),hr=new Date().getHours();
  const p=h.length?done/h.length:0;
- return `<div class="scene"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice"><rect width="800" height="240" fill="#ffd9c7"/><circle cx="560" cy="80" r="34" fill="#fff3c4"/><path d="M0 170Q200 120 420 175T800 150V240H0Z" fill="#b9d8f5"/><path d="M330 240Q520 110 800 130V240Z" fill="#a8d5ba"/><path d="M400 232Q520 180 600 190T710 138" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="3 12" stroke-linecap="round"/><path d="M700 138L706 66h18l6 72Z" fill="#fff"/><rect x="703" y="52" width="24" height="16" rx="4" fill="#6b5bd2"/><circle id="walk" r="10" fill="#e8607a" style="transform:translate(${400+310*p}px,${228-90*p}px)"/></svg>
+ const tod=hr<6||hr>=20?'night':hr<11?'morning':hr<17?'day':'evening';
+ const [c1,c2,sun]={morning:['#ffd3c4','#e3dcff','#fff1b8'],day:['#bfe0ff','#eef4ff','#ffe58a'],evening:['#5b4a8f','#f2a7a0','#ffd08a'],night:['#141a3d','#3b3a75','#f4f1ff']}[tod];
+ return `<div class="scene ${tod}"><svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="360" fill="url(#sky)"/><circle cx="560" cy="120" r="70" fill="${sun}" opacity=".25"/><circle cx="560" cy="120" r="36" fill="${sun}"/><g class="cloud" fill="#fff" opacity=".65"><ellipse cx="380" cy="70" rx="60" ry="16"/><ellipse cx="410" cy="58" rx="32" ry="18"/><ellipse cx="660" cy="170" rx="50" ry="13"/></g><path d="M0 235Q160 180 330 235T800 210V360H0Z" fill="#b7a9e8" opacity=".8"/><path d="M0 270Q220 230 430 280T800 265V360H0Z" fill="#8fc4e8"/><path d="M340 360Q500 220 800 230V360Z" fill="#9fd4b4"/><path d="M0 340Q200 290 440 360H0Z" fill="#f4c6d2"/><path d="M420 348Q540 290 610 300T712 252" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="3 13" stroke-linecap="round"/><path d="M696 256L704 164h24l8 92Z" fill="#fff"/><path d="M701 205h30l2 20h-34Z" fill="#e8607a"/><rect x="702" y="144" width="28" height="22" rx="4" fill="#ffe58a"/><path d="M698 146l18-18 18 18Z" fill="#6b5bd2"/><g id="walk" style="transform:translate(${420+285*p}px,${340-88*p}px)"><circle r="11" cy="-14" fill="#ffd7b5"/><path d="M-10 8Q0-16 10 8Z" fill="#e8607a"/></g></svg>
  <div><h1>Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, ${esc(get('name','Wim'))}</h1><p><span id="clock"></span></p><p>My word for 2027 is <b>${esc(get('word','…'))}</b></p>${btn('word','Change word')}</div></div>
  <div class="row card"><span>Streak <b class="big">${st.s}</b></span><span>Points <b class="big">${st.p}</b></span><span>Level <b class="big">${st.l}</b></span>${btn('dark','Light / dark')}</div>`+
  card("Today’s habits",`<div class="row">${['All','To do','Done'].map(f=>btn('filter',f,f,f===filter?'on':'')).join('')}${btn('addHabit','Add habit')}</div><p>${done} of ${h.length} done</p><div class="grid">`+
@@ -145,13 +166,14 @@ function render(){
 function clock(){const c=$('#clock');if(c)c.textContent=new Date().toLocaleString('en',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
 const ask=(q,d='')=>{const r=prompt(q,d);return r&&r.trim()};
 const num=(q,d='')=>{const r=ask(q,d),n=Number((r||'').replace(',','.'));return r&&n>0?n:0};
+function party(){for(let i=0;i<60;i++){const e=document.createElement('i');e.className='fall';e.style.cssText=`left:${Math.random()*100}%;background:${MOODS[i%5]};animation-delay:${Math.random()/2}s`;document.body.append(e);setTimeout(()=>e.remove(),3000)}}
 const A={
 page:x=>{page=x;render()},filter:x=>{filter=x;render()},
 word:()=>{const v=ask('My word for 2027',get('word',''));if(v)set('word',v)},
 name:()=>{const v=ask('Your name',get('name','Wim'));if(v)set('name',v)},
 dark:()=>set('dark',!get('dark')),
 addHabit:()=>{const n=ask('New habit');if(n)set('habit:'+id(),{n})},
-tick:k=>{const t=today(),key='tick:'+t+':'+k;set(key,get(key)?null:{d:t})},
+tick:k=>{const t=today(),key='tick:'+t+':'+k;const on=!get(key);set(key,on?{d:t}:null);if(on&&list('habit').every(h=>get('tick:'+t+':'+h.k)))party()},
 edit:k=>{const o=get(k),n=ask('New name',o.n);if(n)set(k,{...o,n})},
 del:k=>{if(confirm('Delete this?'))set(k,null)},
 mood:x=>set('mood:'+today(),+x),
