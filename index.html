@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Manu">
-<title>Manu</title>
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="Cap 2027">
+<title>Cap 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito+Sans:wght@400;600;700&family=Space+Mono:wght@700&family=Doto:wght@700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#23203d;--mute:#5d587f;--card:#ffffff8f;--strong:#ffffffc2;--line:#ffffffd9;--acc:#6c5ce7;--bg:linear-gradient(135deg,#e9e4ff,#dceeff 38%,#fde8f2 72%,#e4f8ef);--sh:0 12px 32px #6056a01f,inset 0 1px 0 #ffffffd9;color-scheme:light}
 :root.dark{--ink:#f4f2ff;--mute:#b9b3db;--card:#221f389e;--strong:#2a2644d6;--line:#ffffff24;--acc:#a29bfe;--bg:linear-gradient(135deg,#1d1a33,#1c273b 42%,#2c1e33 75%,#1a2d2b);--sh:0 14px 36px #0006,inset 0 1px 0 #ffffff14;color-scheme:dark}
@@ -61,6 +61,24 @@ main button.check.on{background:#2ea47a}
 .scene button.on{background:#6c5ce7;color:#fff}
 .habit{border-radius:20px}
 @media(max-width:900px){nav{flex-direction:row;height:auto}#st{margin:0;white-space:nowrap;align-self:center}}
+
+body{font-family:'Nunito Sans',sans-serif;background:linear-gradient(135deg,#BFE3F0,#F3E3C3 55%,#f8c9ba) fixed;--ink:#14343B;--mute:#3f6168;--acc:#14343B}
+:root.dark body{background:linear-gradient(135deg,#0d252b,#17363d 55%,#3a2a2c) fixed;--ink:#eef8f7;--mute:#a9c9c8;--acc:#5FBFB5}
+h1,h2,h3{font-family:Lora,serif}.big,.num{font-family:'Space Mono',monospace}
+.card,nav,button,.scene .pill,.scene button{position:relative;overflow:hidden;background:#ffffff1f;border:1px solid;border-color:#ffffffb8 #ffffff38 #ffffff38 #ffffffb8;-webkit-backdrop-filter:blur(2px) saturate(185%) brightness(1.05);backdrop-filter:blur(2px) saturate(185%) brightness(1.05);box-shadow:inset 0 1.5px 1px #ffffffe6,inset 0 0 14px #ffffff38,inset 0 -2px 6px #00000014,0 10px 28px #2a64781f}
+.card{border-radius:24px}:root.dark :is(.card,nav,button){background:#ffffff10}
+.card:nth-child(odd){background-image:radial-gradient(circle at 100% 0,#5FBFB544,transparent 45%)}.card:nth-child(even){background-image:radial-gradient(circle at 0 100%,#F08A6C38,transparent 45%)}
+:is(.card,nav,button)::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(150px circle at var(--mx,-300px) var(--my,-300px),#ffffff70,transparent 70%)}
+button{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+nav{width:210px;position:sticky;top:16px}nav::before{content:"⛵ Cap 2027";font-size:23px}
+nav button.on{background:#ffffffe0;color:#14343B}
+.grid.tiles{grid-template-columns:repeat(4,1fr)}
+.g12{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.g12>*{grid-column:span 4;margin:0}.g12>.w8{grid-column:span 8}.g12>.w12{grid-column:span 12}
+.scene{min-height:420px}.wave{animation:w 7s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(-40px)}}
+.bottle{width:96px;height:160px;display:block;margin:auto}.meals{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.meals textarea{width:100%}
+.ring{width:130px;height:130px;border-radius:50%;margin:auto;display:grid;place-items:center;background:radial-gradient(closest-side,#fffc 74%,#0000 76%),conic-gradient(#5FBFB5 var(--v),#14343b22 0);color:#14343B}
+input[type=range]{width:100%;padding:0}
+@media(max-width:900px){nav{width:auto;position:relative;top:0}.g12>*{grid-column:span 12!important}.grid.tiles{grid-template-columns:repeat(2,1fr)}.meals{grid-template-columns:1fr}}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -232,5 +250,30 @@ function start(s){
  addEventListener('online',pull);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
  setInterval(clock,10000);
 }
+
+let act='Marche',dur=30,last='';
+const FR={Today:'Aujourd’hui',Calendar:'Calendrier',Health:'Santé',Goals:'Objectifs',Finances:'Budget',Settings:'Réglages',Content:'Contenus','Vision board':'Tableau de vision','Year in dots':'Année en points','Monthly reset':'Bilan du mois','Today’s habits':'Mes habitudes',All:'Toutes','To do':'À faire',Done:'Faites','Add habit':'Ajouter',Edit:'Modifier',Delete:'Supprimer','Mood and journal':'Humeur et journal','Add goal':'Ajouter un objectif',Auto:'Auto',Dawn:'Aube',Day:'Jour',Sunset:'Crépuscule',Night:'Nuit'};
+const sea=(c,p)=>{const [a,b,m]={dawn:['#fbc7c0','#F3E3C3','#8fc9cc'],day:['#8fd0ea','#e5f6fa','#5FBFB5'],sunset:['#e9788a','#ffc99a','#7d8fae'],night:['#0f1d3a','#33477a','#1c4a5c']}[c];return `<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="420" fill="${b}"/><rect width="1200" height="180" fill="${a}" opacity=".8"/><circle cx="640" cy="110" r="40" fill="#fff6d5"/><rect y="270" width="1200" height="150" fill="${m}"/><path d="M80 275q90-80 200 0ZM820 275q140-120 300 0Z" fill="#4d8f7c"/><path d="M990 215l8-90h24l8 90Z" fill="#fff"/><path d="M995 125h30l-15-22Z" fill="#F08A6C"/><g class="wave" fill="none" stroke="#ffffff88" stroke-width="4"><path d="M0 320q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0"/><path d="M0 385q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0"/></g><path d="M200 350H950" stroke="#fff" stroke-width="4" stroke-dasharray="6 12"/><g transform="translate(${200+750*p},345)"><path d="M-30 0h60l-12 16h-36Z" fill="#14343B"/><path d="M0-52V-4H30Z" fill="#fff"/><path d="M-4-42V-4H-26Z" fill="#F08A6C"/></g></svg>`};
+const oT=V.Today;V.Today=()=>{const h=list('habit'),p=h.length?h.filter(x=>get('tick:'+today()+':'+x.k)).length/h.length:0;return oT().replace(/class="scene (\w+)">\s*<svg[\s\S]*?<\/svg>/,(_,c)=>`class="scene ${c}">`+sea(c,p)).replace('class="grid"','class="grid tiles"')};
+V.Health=()=>{const t=today(),w=get('water:'+t,0),sl=+get('sleep:'+t,7),st=get('steps:'+t,0),wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
+const line=(k,max,c)=>{const y=wk.map(d=>90-Math.min(1,get(k+':'+d,0)/max)*80);return `<path d="M0 ${y[0]}${y.slice(1).map((v,i)=>`C${i*40+20} ${y[i]} ${i*40+20} ${v} ${i*40+40} ${v}`).join('')}" fill="none" stroke="${c}" stroke-width="3"/>`};
+const y=150-Math.min(8,w)*16;
+return `<h1>Santé</h1><div class="g12">`+
+card('Eau',`<svg class="bottle" viewBox="0 0 96 160" data-a="water" data-x="1"><defs><clipPath id="b"><path d="M34 4h28v20l20 24v96q0 12-12 12H26q-12 0-12-12V48l20-24Z"/></clipPath></defs><g clip-path="url(#b)"><path class="wave" d="M0 ${y}q18-9 36 0t36 0 36 0 36 0V170H0Z" fill="#5FBFB5"/></g><path d="M34 4h28v20l20 24v96q0 12-12 12H26q-12 0-12-12V48l20-24Z" fill="none" stroke="currentColor" stroke-width="3"/></svg><p class="row"><b class="big">${w} sur 8</b>${btn('water','Annuler',-1)}</p>`)+
+card('Sommeil',`<svg class="bottle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff2b8"/><circle cx="${50+(sl-4)*10}" cy="42" r="38" fill="#14343B" opacity=".75"/></svg><b class="big">${sl} h</b><input type="range" min="4" max="12" step=".5" value="${sl}" data-s>`)+
+card('Semaine',`<svg viewBox="-4 0 248 100" width="100%">${line('sleep',12,'#8f7ad6')}${line('water',8,'#2f9fc4')}</svg><p>Violet : sommeil · Bleu : eau</p>`)+
+card('Pas',`<div class="ring" style="--v:${Math.min(100,st/80)}%"><b class="num">${st}</b></div><p class="row">${btn('steps','+1 000',1000)}${btn('steps','Remettre à zéro',0)}</p><p>${'👣'.repeat(Math.min(8,st/1000))}</p>`)+
+`<section class="card w8"><h2>Sport</h2><p class="row">${['Marche','Course','Muscu','Yoga','Vélo','Natation'].map(a=>btn('act',a,a,a===act?'on':'')).join('')}</p><p class="row">${[15,30,45,60,90].map(m=>btn('dur',m+' min',m,m===dur?'on':'')).join('')}${btn('log','Enregistrer')}</p>${list('wo').filter(o=>wk.includes(o.d)).map(o=>`<p class="row">${o.d.slice(5)} · ${esc(o.type)} ${o.min} min ${btn('del','×',o.k)}</p>`).join('')}</section>`+
+`<section class="card w12"><h2>Repas et courses</h2><div class="meals">${['Petit-déjeuner','Déjeuner','Dîner','Collation','Courses'].map((n,i)=>`<label>${n}<textarea rows="4" data-c="meal:${t}:${i}">${esc(get('meal:'+t+':'+i,''))}</textarea></label>`).join('')}</div></section></div>`};
+V.Goals=()=>`<h1>Objectifs</h1>${btn('addGoal','Ajouter un objectif')}<p></p>`+list('goal').map(g=>{const e=g.e||[];return card('🏝️ '+esc(g.n),bar(g.p,100)+`<p>${g.p} %</p>`+e.map((x,i)=>`<p>${btn('check',(x.ok?'✓ ':'○ ')+esc(x.n),g.k+'|'+i)}</p>`).join('')+`<p class="row">${btn('step','+ Étape',g.k)}${btn('del','Supprimer',g.k)}</p>`)}).join('');
+const goal=(k,e)=>set(k,{...get(k),e,p:e.length?Math.round(e.filter(x=>x.ok).length/e.length*100):0});
+Object.assign(A,{act:x=>{act=x;render()},dur:x=>{dur=+x;render()},log:()=>set('wo:'+id(),{d:today(),type:act,min:dur}),steps:x=>set('steps:'+today(),+x?get('steps:'+today(),0)+ +x:0),step:k=>{const n=ask('Nouvelle étape');if(n)goal(k,[...(get(k).e||[]),{n}])},check:x=>{const [k,i]=x.split('|');goal(k,get(k).e.map((v,j)=>j===+i?{...v,ok:!v.ok}:v))}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-s]'))set('sleep:'+today(),+e.target.value)});
+clock=()=>{const c=$('#clock');if(c)c.textContent=new Date().toLocaleString('fr',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+const oR=render;render=()=>{oR();if(!uid)return;const w=document.createTreeWalker($('#app'),4);let n;while(n=w.nextNode()){if(n.parentElement.closest('textarea,h3'))continue;n.nodeValue=FR[n.nodeValue]||n.nodeValue.replace(/Good (morning|afternoon)/,'Bonjour').replace('Good evening','Bonsoir').replace('My word for 2027 is','Mon mot pour 2027 :').replace('day streak','jours de série').replace('habits done','faites').replace(' / ',' sur ')}
+if(page==='Settings')$('main').insertAdjacentHTML('beforeend',card('Autres pages',['Content','Vision board','Year in dots','Monthly reset'].map(x=>btn('page',FR[x],x)).join(' ')));
+document.querySelectorAll('nav [data-x]').forEach(b=>{if(['Content','Vision board','Year in dots','Monthly reset'].includes(b.dataset.x))b.remove()});
+const c=$('.scene');if(c){const k=c.className;if(last&&k!==last)c.querySelector('svg').animate({opacity:[0,1]},800);last=k}};
+let f;addEventListener('pointermove',e=>{if(f)return;f=requestAnimationFrame(()=>{f=0;const el=e.target.closest&&e.target.closest('.card,nav,button');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')})});
 sb.auth.getSession().then(({data})=>data.session?start(data.session):login());
 </script></body></html>
