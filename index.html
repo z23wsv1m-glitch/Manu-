@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Manu">
 <title>Manu</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#23203d;--mute:#5d587f;--card:#ffffff8f;--strong:#ffffffc2;--line:#ffffffd9;--acc:#6c5ce7;--bg:linear-gradient(135deg,#e9e4ff,#dceeff 38%,#fde8f2 72%,#e4f8ef);--sh:0 12px 32px #6056a01f,inset 0 1px 0 #ffffffd9;color-scheme:light}
 :root.dark{--ink:#f4f2ff;--mute:#b9b3db;--card:#221f389e;--strong:#2a2644d6;--line:#ffffff24;--acc:#a29bfe;--bg:linear-gradient(135deg,#1d1a33,#1c273b 42%,#2c1e33 75%,#1a2d2b);--sh:0 14px 36px #0006,inset 0 1px 0 #ffffff14;color-scheme:dark}
@@ -44,12 +44,30 @@ nav button{display:block;width:100%;text-align:left;border:0;background:none;box
 .fall{position:fixed;top:-12px;width:8px;height:12px;pointer-events:none;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(max-width:900px){#app{display:block}nav{width:auto;position:static;display:flex;overflow-x:auto;margin-bottom:12px;padding:8px}nav::before{display:none}nav button{width:auto;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{display:none}}
+.big,.num{font-family:Doto,monospace;font-weight:800}
+nav{display:flex;flex-direction:column;gap:4px;height:calc(100dvh - 32px);overflow-y:auto}
+nav::before{border-bottom:1px solid #8078b429;margin-bottom:10px}
+nav button{display:flex;align-items:center;gap:11px;flex-shrink:0;font-weight:500}
+nav button.on{box-shadow:0 4px 14px #6056a01f}
+#st{margin-top:auto;padding:9px 12px;border-radius:14px;background:#8078b41a;color:var(--mute);font-size:12px}
+main button.on,main button.primary{background:var(--acc);border-color:transparent;box-shadow:0 6px 18px #6c5ce747}
+main button.check.on{background:#2ea47a}
+.scene{min-height:290px;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene>div{position:relative;top:auto;left:auto}
+.scene .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.scene h1{font-weight:600}.scene p{margin:0 0 8px;font-weight:700}
+.scene .pill,.scene button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 13px;border-radius:999px;background:#ffffffb8;border:1px solid #ffffffe0;color:#23203d;font-size:13px;font-weight:600;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.scene button.on{background:#6c5ce7;color:#fff}
+.habit{border-radius:20px}
+@media(max-width:900px){nav{flex-direction:row;height:auto}#st{margin:0;white-space:nowrap;align-self:center}}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const sb=supabase.createClient('https://mdbokxhldmuaxeahzsim.supabase.co','sb_publishable_-Y37K35u0FYhT5h5AK696Q_0ckGZ_19');
 const PAGES=['Today','Calendar','Health','Goals','Finances','Content','Vision board','Year in dots','Monthly reset','Settings'];
+const ICONS=['☀️','📅','💧','🎯','💰','📚','🖼️','✨','🔄','⚙️'];
 const MOODS=['#ff8fa3','#ffb86b','#ffe066','#8fdca8','#8ab8ff'];
 let uid,D={},Q={},page='Today',filter='All',month=new Date(),status='';
 const $=s=>document.querySelector(s);
@@ -93,11 +111,13 @@ const V={
 'Today'(){
  const t=today(),h=list('habit'),done=h.filter(x=>get('tick:'+t+':'+x.k)).length,st=stats(),hr=new Date().getHours();
  const p=h.length?done/h.length:0;
- const tod=hr>=5&&hr<9?'dawn':hr>=9&&hr<17?'day':hr>=17&&hr<20?'sunset':'night';
+ const auto=hr>=5&&hr<9?'dawn':hr>=9&&hr<17?'day':hr>=17&&hr<20?'sunset':'night';
+ const sc=get('scene','auto'),tod=sc==='auto'?auto:sc;
  const [s1,s2,h1,h2,h3]={dawn:['#fbc2eb','#a6c1ee','#d8cef0','#b8b1e2','#95b8b0'],day:['#b8d8ff','#e8f3ff','#c5d7f5','#a8c6e8','#99cfa8'],sunset:['#ffafbd','#ffc3a0','#cfa2c7','#a084b5','#748f96'],night:['#1d1b38','#3f3d73','#2f2d59','#232445','#1c2b36']}[tod];
  return `<div class="scene ${tod}"><svg viewBox="0 0 1200 340" preserveAspectRatio="xMaxYMid slice"><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient><rect width="1200" height="340" fill="url(#sky)"/><circle cx="760" cy="76" r="34" fill="#fff7d6"/><path d="M0 245Q240 160 520 225T1200 185V340H0Z" fill="${h1}"/><path d="M0 270Q320 205 640 240T1200 165V340H0Z" fill="${h2}"/><path d="M0 300Q360 250 740 265T1200 225V340H0Z" fill="${h3}"/><path d="M460 315Q600 260 760 240T1010 160" fill="none" stroke="#ffffffa6" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/><g transform="translate(1010,82)"><polygon points="8,8 190,-26 190,42" fill="#fff5b8" opacity=".25"/><path d="M-12 20h24v58h-24Z" fill="#fff"/><path d="M-12 34h24v10h-24ZM-12 54h24v10h-24Z" fill="#e06c75"/><path d="M-15 14h30v8h-30Z" fill="#3a355c"/><path d="M-8 2h16v12h-16Z" fill="#ffe066"/><path d="M-12 2L0-12 12 2Z" fill="#e06c75"/></g><g style="transform:translate(${460+530*p}px,${310-140*p}px)"><rect x="-7" y="-20" width="14" height="20" rx="6" fill="#6c5ce7"/><circle cy="-27" r="8" fill="#ffe0cc" stroke="#fff" stroke-width="2"/></g></svg>
- <div><h1>Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, ${esc(get('name','Wim'))}</h1><p><span id="clock"></span></p><p>My word for 2027 is <b>${esc(get('word','…'))}</b></p>${btn('word','Change word')}</div></div>
- <div class="row card"><span>Streak <b class="big">${st.s}</b></span><span>Points <b class="big">${st.p}</b></span><span>Level <b class="big">${st.l}</b></span>${btn('dark','Light / dark')}</div>`+
+ <div class="top"><div><p><span id="clock"></span></p><h1>Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, ${esc(get('name','Wim'))}</h1>${btn('word',`My word for 2027 is <b>${esc(get('word','…'))}</b>`)}</div>
+ <div class="row"><span class="pill">🔥 ${st.s} day streak</span><span class="pill">⭐ ${st.p} pts · Lv ${st.l}</span>${btn('dark',get('dark')?'☀️':'🌙')}</div></div>
+ <div class="top"><span class="pill">${done} / ${h.length} habits done</span><div class="row">${['auto','dawn','day','sunset','night'].map(x=>btn('scene',x[0].toUpperCase()+x.slice(1),x,x===sc?'on':'')).join('')}</div></div></div>`+
  card("Today’s habits",`<div class="row">${['All','To do','Done'].map(f=>btn('filter',f,f,f===filter?'on':'')).join('')}${btn('addHabit','Add habit')}</div><p>${done} of ${h.length} done</p><div class="grid">`+
  items(h.filter(x=>filter==='All'||!!get('tick:'+t+':'+x.k)===(filter==='Done')),(x,i)=>{const on=get('tick:'+t+':'+x.k);let n=0;const d=new Date();if(!on)d.setDate(d.getDate()-1);while(get('tick:'+iso(d)+':'+x.k)){n++;d.setDate(d.getDate()-1)}
 const week=[6,5,4,3,2,1,0].map(j=>{const w=new Date();w.setDate(w.getDate()-j);return `<i class="d7 ${get('tick:'+iso(w)+':'+x.k)?'f':''}"></i>`}).join('');
@@ -153,7 +173,7 @@ function render(){
  if(!uid)return;
  if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')return;
  document.documentElement.classList.toggle('dark',!!get('dark'));
- $('#app').innerHTML=`<nav>${PAGES.map(p=>btn('page',p,p,p===page?'on':'')).join('')}</nav><main>${V[page]()}<small id="st">${esc(status)}</small></main>`;
+ $('#app').innerHTML=`<nav>${PAGES.map((p,i)=>btn('page',`<span>${ICONS[i]}</span><span>${p}</span>`,p,p===page?'on':'')).join('')}<small id="st">${esc(status)}</small></nav><main>${V[page]()}</main>`;
  clock();
 }
 function clock(){const c=$('#clock');if(c)c.textContent=new Date().toLocaleString('en',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
@@ -165,6 +185,7 @@ page:x=>{page=x;render()},filter:x=>{filter=x;render()},
 word:()=>{const v=ask('My word for 2027',get('word',''));if(v)set('word',v)},
 name:()=>{const v=ask('Your name',get('name','Wim'));if(v)set('name',v)},
 dark:()=>set('dark',!get('dark')),
+scene:x=>set('scene',x),
 addHabit:()=>{const n=ask('New habit');if(n)set('habit:'+id(),{n})},
 tick:k=>{const t=today(),key='tick:'+t+':'+k;const on=!get(key);set(key,on?{d:t}:null);if(on&&list('habit').every(h=>get('tick:'+t+':'+h.k)))party()},
 edit:k=>{const o=get(k),n=ask('New name',o.n);if(n)set(k,{...o,n})},
