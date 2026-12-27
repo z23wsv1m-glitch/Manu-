@@ -79,6 +79,7 @@ nav button.on{background:#ffffffe0;color:#14343B}
 .ring{width:130px;height:130px;border-radius:50%;margin:auto;display:grid;place-items:center;background:radial-gradient(closest-side,#fffc 74%,#0000 76%),conic-gradient(#5FBFB5 var(--v),#14343b22 0);color:#14343B}
 input[type=range]{width:100%;padding:0}
 @media(max-width:900px){nav{width:auto;position:relative;top:0}.g12>*{grid-column:span 12!important}.grid.tiles{grid-template-columns:repeat(2,1fr)}.meals{grid-template-columns:1fr}}
+:root{--sheet:#f4fbfce8}:root.dark{--sheet:#17363de8}.cal small{font-size:10px}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -257,13 +258,13 @@ const sea=(c,p)=>{const [a,b,m]={dawn:['#fbc7c0','#F3E3C3','#8fc9cc'],day:['#8fd
 const oT=V.Today;V.Today=()=>{const h=list('habit'),p=h.length?h.filter(x=>get('tick:'+today()+':'+x.k)).length/h.length:0;return oT().replace(/class="scene (\w+)">\s*<svg[\s\S]*?<\/svg>/,(_,c)=>`class="scene ${c}">`+sea(c,p)).replace('class="grid"','class="grid tiles"')};
 V.Health=()=>{const t=today(),w=get('water:'+t,0),sl=+get('sleep:'+t,7),st=get('steps:'+t,0),wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
 const line=(k,max,c)=>{const y=wk.map(d=>90-Math.min(1,get(k+':'+d,0)/max)*80);return `<path d="M0 ${y[0]}${y.slice(1).map((v,i)=>`C${i*40+20} ${y[i]} ${i*40+20} ${v} ${i*40+40} ${v}`).join('')}" fill="none" stroke="${c}" stroke-width="3"/>`};
-const y=150-Math.min(8,w)*16;
+const wg=get('wgoal',8),y=150-Math.min(1,w/wg)*128;
 return `<h1>Santé</h1><div class="g12">`+
-card('Eau',`<svg class="bottle" viewBox="0 0 96 160" data-a="water" data-x="1"><defs><clipPath id="b"><path d="M34 4h28v20l20 24v96q0 12-12 12H26q-12 0-12-12V48l20-24Z"/></clipPath></defs><g clip-path="url(#b)"><path class="wave" d="M0 ${y}q18-9 36 0t36 0 36 0 36 0V170H0Z" fill="#5FBFB5"/></g><path d="M34 4h28v20l20 24v96q0 12-12 12H26q-12 0-12-12V48l20-24Z" fill="none" stroke="currentColor" stroke-width="3"/></svg><p class="row"><b class="big">${w} sur 8</b>${btn('water','Annuler',-1)}</p>`)+
-card('Sommeil',`<svg class="bottle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff2b8"/><circle cx="${50+(sl-4)*10}" cy="42" r="38" fill="#14343B" opacity=".75"/></svg><b class="big">${sl} h</b><input type="range" min="4" max="12" step=".5" value="${sl}" data-s>`)+
-card('Semaine',`<svg viewBox="-4 0 248 100" width="100%">${line('sleep',12,'#8f7ad6')}${line('water',8,'#2f9fc4')}</svg><p>Violet : sommeil · Bleu : eau</p>`)+
+card('Eau',`<svg class="bottle" viewBox="0 0 96 160" data-a="water" data-x="1"><defs><clipPath id="b"><path d="M34 4h28v20l20 24v96q0 12-12 12H26q-12 0-12-12V48l20-24Z"/></clipPath></defs><g clip-path="url(#b)"><path class="wave" d="M0 ${y}q18-9 36 0t36 0 36 0 36 0V170H0Z" fill="#5FBFB5"/></g><path d="M34 4h28v20l20 24v96q0 12-12 12H26q-12 0-12-12V48l20-24Z" fill="none" stroke="currentColor" stroke-width="3"/></svg><p class="row"><b class="big">${w} sur ${wg} verres</b>${btn('water','+1',1)}${btn('water','Annuler',-1)}${btn('wg','Objectif')}</p><p>${w>=wg?'✓ Objectif atteint':'Encore '+(wg-w)+' verre(s)'}</p>`)+
+card('Sommeil',`<svg class="bottle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff2b8"/><circle cx="${50+(sl-4)*10}" cy="42" r="38" fill="#14343B" opacity=".75"/></svg><p class="big">${get('sleep:'+t)?sl+' h':'Combien d’heures ?'}</p><p class="row">${[4,5,6,7,8,9,10,11,12].map(h=>btn('sl',h+' h',h,get('sleep:'+t)===h?'on':'')).join('')}</p>`)+
+card('Semaine',`<svg viewBox="-4 0 248 100" width="100%">${line('sleep',12,'#8f7ad6')}${line('water',wg,'#2f9fc4')}</svg><p>Violet : sommeil · Bleu : eau</p>`)+
 card('Pas',`<div class="ring" style="--v:${Math.min(100,st/80)}%"><b class="num">${st}</b></div><p class="row">${btn('steps','+1 000',1000)}${btn('steps','Remettre à zéro',0)}</p><p>${'👣'.repeat(Math.min(8,st/1000))}</p>`)+
-`<section class="card w8"><h2>Sport</h2><p class="row">${['Marche','Course','Muscu','Yoga','Vélo','Natation'].map(a=>btn('act',a,a,a===act?'on':'')).join('')}</p><p class="row">${[15,30,45,60,90].map(m=>btn('dur',m+' min',m,m===dur?'on':'')).join('')}${btn('log','Enregistrer')}</p>${list('wo').filter(o=>wk.includes(o.d)).map(o=>`<p class="row">${o.d.slice(5)} · ${esc(o.type)} ${o.min} min ${btn('del','×',o.k)}</p>`).join('')}</section>`+
+`<section class="card w8"><h2>Sport</h2><p class="row">${['Upper','Lower','Marche','Course','Yoga','Vélo','Natation'].map(a=>btn('act',a,a,a===act?'on':'')).join('')}</p><p class="row">${[15,30,45,60,90].map(m=>btn('dur',m+' min',m,m===dur?'on':'')).join('')}${btn('log','Enregistrer')}</p>${list('wo').filter(o=>wk.includes(o.d)).map(o=>`<p class="row">${o.d.slice(5)} · ${esc(o.type)} ${o.min} min ${btn('del','×',o.k)}</p>`).join('')}</section>`+
 `<section class="card w12"><h2>Repas et courses</h2><div class="meals">${['Petit-déjeuner','Déjeuner','Dîner','Collation','Courses'].map((n,i)=>`<label>${n}<textarea rows="4" data-c="meal:${t}:${i}">${esc(get('meal:'+t+':'+i,''))}</textarea></label>`).join('')}</div></section></div>`};
 V.Goals=()=>`<h1>Objectifs</h1>${btn('addGoal','Ajouter un objectif')}<p></p>`+list('goal').map(g=>{const e=g.e||[];return card('🏝️ '+esc(g.n),bar(g.p,100)+`<p>${g.p} %</p>`+e.map((x,i)=>`<p>${btn('check',(x.ok?'✓ ':'○ ')+esc(x.n),g.k+'|'+i)}</p>`).join('')+`<p class="row">${btn('step','+ Étape',g.k)}${btn('del','Supprimer',g.k)}</p>`)}).join('');
 const goal=(k,e)=>set(k,{...get(k),e,p:e.length?Math.round(e.filter(x=>x.ok).length/e.length*100):0});
@@ -275,5 +276,30 @@ if(page==='Settings')$('main').insertAdjacentHTML('beforeend',card('Autres pages
 document.querySelectorAll('nav [data-x]').forEach(b=>{if(['Content','Vision board','Year in dots','Monthly reset'].includes(b.dataset.x))b.remove()});
 const c=$('.scene');if(c){const k=c.className;if(last&&k!==last)c.querySelector('svg').animate({opacity:[0,1]},800);last=k}};
 let f;addEventListener('pointermove',e=>{if(f)return;f=requestAnimationFrame(()=>{f=0;const el=e.target.closest&&e.target.closest('.card,nav,button');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')})});
+
+const flip=v=>v==='Upper'?'Lower':'Upper';
+function plan(d){const t=today();if(d<t)return get('plan:'+d,'');
+let cur=Object.keys(D).filter(k=>k.startsWith('plan:')&&k.slice(5)<t&&['Upper','Lower'].includes(get(k))).sort().map(k=>get(k)).pop(),r='';
+for(let x=new Date(t+'T12:00');iso(x)<=d;x.setDate(x.getDate()+1)){const v=get('plan:'+iso(x));if(v){if(v!=='Repos')cur=v;r=v}else r=cur?(cur=flip(cur)):''}return r}
+const choices=d=>['Upper','Lower','Repos'].map(v=>btn('plan',v,d+'|'+v,get('plan:'+d)===v?'on':'')).join('');
+const vT=V.Today;V.Today=()=>{const t=today(),n=new Date();n.setDate(n.getDate()+1);return vT().replace('<section class="card"><h2>Mood and journal',card('Entraînement du jour',`<p>${get('plan:'+t)?'Choisi : '+get('plan:'+t):plan(t)?'Prévu : '+plan(t):'Choisis ta première séance'}</p><p class="row">${choices(t)}</p><p>Demain : ${plan(iso(n))||'à définir'}</p>`)+'<section class="card"><h2>Humeur et journal')};
+V.Calendar=()=>{const y=month.getFullYear(),m=month.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),ev=list('ev');
+let c=['L','M','M','J','V','S','D'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(first);
+for(let i=1;i<=n;i++){const d=iso(new Date(y,m,i));c+=btn('open',`${i}${ev.some(e=>e.d===d)?' •':''}<br><small>${plan(d)}</small>`,d,d===today()?'on':'')}
+return card(month.toLocaleString('fr',{month:'long',year:'numeric'}),`<p class="row">${btn('prev','‹ Précédent')}${btn('next','Suivant ›')}</p><div class="cal">${c}</div><p>Touche un jour pour choisir la séance ou ajouter un événement.</p>`)+card('Événements du mois',items(ev.filter(e=>e.d.startsWith(iso(new Date(y,m,1)).slice(0,7))).sort((a,b)=>a.d.localeCompare(b.d)),e=>`<p class="row">${e.d.slice(8)} · ${esc(e.n)} ${btn('del','×',e.k)}</p>`))};
+V.Finances=()=>{const m=today().slice(0,7),all=list('money'),mm=all.filter(x=>x.d.startsWith(m)),sum=a=>a.reduce((s,x)=>s+x.a,0),out=sum(mm.filter(x=>x.t==='out')),sv=sum(mm.filter(x=>x.t==='save')),pay=get('salary:'+m,get('salary',0)),left=pay-out-sv;
+const keys=t=>`<p class="row">${[200,500,1000,2000].map(a=>btn('money','+'+a,t+'|'+a)).join('')}${btn('money','Autre',t+'|0')}</p>`;
+return card('Ce mois-ci',`<p>Salaire : <b class="big">${pay} DA</b> ${btn('pay','Modifier')}</p><p>Dépensé : ${out} DA · Épargné : ${sv} DA</p>${bar(out+sv,pay)}<p class="big" style="color:${left<0?'#d9405f':'#1f8a68'}">${left<0?'Dépassé de '+(-left):'Il reste '+left} DA</p>`)+card('Ajouter une dépense',keys('out'))+card('Mettre de côté',`<p>Total épargné : ${sum(all.filter(x=>x.t==='save'))} DA</p>`+keys('save'))+card('Historique du mois',items(mm.reverse(),x=>`<p class="row">${x.d.slice(8)} · ${x.t==='out'?'Dépense':'Épargne'} ${x.a} DA ${btn('del','×',x.k)}</p>`))};
+function modal(h){const o=document.createElement('div');o.id='ob';o.style.cssText='position:fixed;inset:0;z-index:9;overflow:auto;padding:24px;background:#14343b88';o.innerHTML=`<section class="card" style="max-width:460px;margin:auto;background-color:var(--sheet)">${h}</section>`;document.body.append(o);return o}
+Object.assign(A,{sl:h=>set('sleep:'+today(),+h),wg:()=>{const v=num('Objectif de verres par jour',get('wgoal',8));if(v)set('wgoal',v)},
+pay:()=>{const v=num('Salaire de ce mois (DA)');if(v){set('salary',v);set('salary:'+today().slice(0,7),v)}},
+plan:x=>{const [d,v]=x.split('|');$('#ob')?.remove();set('plan:'+d,v)},
+open:d=>{const o=modal(`<h2>${d}</h2><p class="row">${choices(d)}</p><p class="row"><button id="evn">+ Événement</button><button id="cl">Fermer</button></p>`);o.querySelector('#cl').onclick=()=>o.remove();o.querySelector('#evn').onclick=()=>{o.remove();A.addEv(d)}}});
+function setup(){if(get('setup')||$('#ob'))return;
+const f=(i,l,v='',t='text')=>`<p><label>${l}<input id="${i}" type="${t}" value="${esc(v)}" style="width:100%"></label></p>`;
+const o=modal(`<h2>Faisons connaissance</h2>${f('n','Comment tu t’appelles ?',get('name',''))}${f('g','Ton objectif principal')}<p><label>Tes habitudes (une par ligne)<textarea id="h" rows="5" style="width:100%"></textarea></label></p>${f('w','Verres d’eau par jour',get('wgoal',8),'number')}${f('s','Salaire mensuel (DA)',get('salary',''),'number')}<p><button id="go" class="on">Préparer mon espace</button></p>`);
+o.querySelector('#go').onclick=()=>{const val=i=>o.querySelector('#'+i).value.trim(),n=val('n');if(!n)return o.querySelector('#n').focus();document.activeElement.blur();
+const have=list('habit').map(x=>x.n);set('name',n);if(val('g'))set('goal:'+id(),{n:val('g'),p:0});val('h').split('\n').map(x=>x.trim()).filter(x=>x&&!have.includes(x)).forEach(x=>set('habit:'+id(),{n:x}));set('wgoal',+val('w')||8);if(+val('s')){set('salary',+val('s'));set('salary:'+today().slice(0,7),+val('s'))}set('setup',1);o.remove()}}
+const oP=pull;pull=async()=>{status='';await oP();if(!status.startsWith('Offline'))setup()};
 sb.auth.getSession().then(({data})=>data.session?start(data.session):login());
 </script></body></html>
