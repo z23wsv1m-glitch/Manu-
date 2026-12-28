@@ -81,6 +81,7 @@ nav button.on{background:#ffffffe0;color:#14343B}
 input[type=range]{width:100%;padding:0}
 @media(max-width:900px){nav{width:auto;position:relative;top:0}.g12>*{grid-column:span 12!important}.grid.tiles{grid-template-columns:repeat(2,1fr)}.meals{grid-template-columns:1fr}}
 :root{--sheet:#f4fbfce8}:root.dark{--sheet:#17363de8}.cal small{font-size:10px}
+.habit{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.habit .ico{cursor:pointer}.habit.drag{transform:scale(1.07);opacity:.85;z-index:5}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -95,7 +96,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date()), id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const get=(k,d)=>D[k]&&!D[k]._d?D[k].v:d;
-const list=p=>Object.keys(D).filter(k=>k.startsWith(p+':')&&!D[k]._d).sort().map(k=>({k,...D[k].v}));
+const list=p=>{const a=Object.keys(D).filter(k=>k.startsWith(p+':')&&!D[k]._d).sort().map((k,c)=>({k,c,...D[k].v}));return p==='habit'?a.sort((x,y)=>(x.o??1000+x.c)-(y.o??1000+y.c)):a};
 function cache(){try{localStorage.setItem('manu'+uid,JSON.stringify({D,Q}))}catch(e){}}
 function set(k,v){D[k]=Q[k]=v===null?{_d:1}:{v};cache();render();flush()}
 let busy=false;
@@ -141,7 +142,7 @@ const V={
  card("Today’s habits",`<div class="row">${['All','To do','Done'].map(f=>btn('filter',f,f,f===filter?'on':'')).join('')}${btn('addHabit','Add habit')}</div><p>${done} of ${h.length} done</p><div class="grid">`+
  items(h.filter(x=>filter==='All'||!!get('tick:'+t+':'+x.k)===(filter==='Done')),(x,i)=>{const on=get('tick:'+t+':'+x.k);let n=0;const d=new Date();if(!on)d.setDate(d.getDate()-1);while(get('tick:'+iso(d)+':'+x.k)){n++;d.setDate(d.getDate()-1)}
 const week=[6,5,4,3,2,1,0].map(j=>{const w=new Date();w.setDate(w.getDate()-j);return `<i class="d7 ${get('tick:'+iso(w)+':'+x.k)?'f':''}"></i>`}).join('');
-return `<div class="card habit" style="--c:${['#a29bfe55','#74c0fc55','#8ce99a55','#ffd8a877','#fcc2d777'][i%5]}"><div class="row"><span class="ico">${['🌿','💧','📖','✏️','✨'][i%5]}</span>${btn('tick',on?'✓':'',x.k,on?'check on':'check')}</div><h3>${esc(x.n)}</h3><p>🔥 ${n} days ${week}</p><div class="row">${btn('edit','Edit',x.k)}${btn('del','Delete',x.k)}</div></div>`})+'</div>')+
+return `<div class="card habit" data-h="${x.k}" style="--c:${['#a29bfe55','#74c0fc55','#8ce99a55','#ffd8a877','#fcc2d777'][x.c%5]}"><div class="row"><span class="ico" data-a="emoji" data-x="${x.k}">${esc(x.e||['🌿','💧','📖','✏️','✨'][x.c%5])}</span>${btn('tick',on?'✓':'',x.k,on?'check on':'check')}</div><h3>${esc(x.n)}</h3><p>🔥 ${n} days ${week}</p><div class="row">${btn('edit','Edit',x.k)}${btn('del','Delete',x.k)}</div></div>`})+'</div>')+
  card('Mood and journal',`<div class="row">${MOODS.map((c,i)=>`<button aria-label="mood ${i+1}" data-a="mood" data-x="${i}" style="background:${c};${get('mood:'+t)===i?'outline:3px solid var(--ink)':''}">${['😞','😕','😐','🙂','😄'][i]}</button>`).join('')}</div><p><textarea data-c="note:${t}" rows="3" style="width:100%" placeholder="A few words about today">${esc(get('note:'+t,''))}</textarea></p>`);
 },
 'Calendar'(){
@@ -329,5 +330,20 @@ V.Goals=()=>`<h1>Objectifs</h1><p>${btn('addGoal','Ajouter un objectif')}</p>`+i
 Object.assign(A,{wk:x=>{wOff+=+x;render()},mo:x=>{mOff+=+x;render()},
 valid:k=>{const g=get(k),ok=g.done||g.p>=100;set(k,{n:g.n,p:ok?0:100,done:ok?null:today()});if(!ok)party()},
 idea:k=>{const o=get(k),n=(o.s+1)%3;set(k,{...o,s:n,done:n===2?today():null})}});
+
+const emo=(k,e)=>{e=e.trim();if(e)set(k,{...get(k),e});$('#ob')?.remove()};
+A.emoji=k=>{const o=modal(`<h2>Choisis un emoji</h2><p class="row">${'🌿 💧 📖 ✏️ ✨ 🏋️ 🏃 🚶 🧘 🚴 🦷 🩺 📚 🧠 💻 🎧 🕌 🤲 🌙 ☀️ 😴 🛏️ 🍎 🥗 ☕ 💊 🧴 🚿 🧹 💰 📵 🎯'.split(' ').map(e=>`<button data-e="${e}">${e}</button>`).join('')}</p><p><label>Ou tape le tien<input id="em" maxlength="8" style="width:100%"></label></p><p class="row"><button id="ok">Valider</button><button id="no">Annuler</button></p>`);
+o.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.e)emo(k,b.dataset.e);else if(b.id==='ok')emo(k,o.querySelector('#em').value);else o.remove()}};
+let hdrag=null,h_hold,h_sx,h_sy,h_dropped=0;
+const rDrag=render;render=()=>{if(!hdrag)rDrag()};
+addEventListener('pointerdown',e=>{const c=e.target.closest('.habit[data-h]');if(!c)return;h_sx=e.clientX;h_sy=e.clientY;h_hold=setTimeout(()=>{hdrag=c;c.classList.add('drag')},350)});
+addEventListener('pointermove',e=>{if(!hdrag){if(Math.hypot(e.clientX-h_sx,e.clientY-h_sy)>8)clearTimeout(h_hold);return}
+const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('.habit[data-h]');if(o&&o!==hdrag)hdrag.compareDocumentPosition(o)&4?o.after(hdrag):o.before(hdrag)});
+function h_drop(){clearTimeout(h_hold);if(!hdrag)return;const seen=[...hdrag.parentNode.querySelectorAll('.habit[data-h]')].map(c=>c.dataset.h);let n=0;const all=list('habit').map(h=>seen.includes(h.k)?seen[n++]:h.k);
+hdrag.classList.remove('drag');hdrag=null;h_dropped=Date.now();all.forEach((k,o)=>set(k,{...get(k),o}))}
+addEventListener('pointerup',h_drop);addEventListener('pointercancel',h_drop);
+addEventListener('touchmove',e=>{if(hdrag)e.preventDefault()},{passive:false});
+addEventListener('click',e=>{if(Date.now()-h_dropped<400){e.stopPropagation();e.preventDefault()}},true);
+addEventListener('contextmenu',e=>{if(e.target.closest('.habit'))e.preventDefault()});
 sb.auth.getSession().then(({data})=>data.session?start(data.session):login());
 </script></body></html>
